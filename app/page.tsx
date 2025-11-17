@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { GlowingButton } from "@/components/GlowingButton";
 import { Input } from "@/components/ui/input";
 import dynamic from "next/dynamic";
@@ -57,6 +57,22 @@ export default function Home() {
     setLoading(false);
   };
 
+  const [size, setSize] = useState({ width: 600, height: 600 });
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSize({
+        width: window.innerWidth - 40,
+        height: window.innerHeight - 100,
+      });
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  console.log(size);
   return (
     <div className="flex flex-col gap-6 items-center justify-center w-full h-full min-h-screen">
       <div className="flex flex-col gap-2 items-center justify-center text-center">
@@ -85,7 +101,7 @@ export default function Home() {
       {error && <p className="text-red-600">{error}</p>}
 
       {loading && (
-        <div className="w-[600px] h-[600px] flex gap-2 items-center justify-center border border-gray-700 rounded-xl animate-pulse bg-gray-900">
+        <div className="w-full max-w-[600px] h-[600px] flex gap-2 items-center justify-center border border-gray-700 rounded-xl animate-pulse bg-gray-900">
           <p className="text-gray-500">Loading graph</p>
           <SpinnerIcon className="text-gray-500" />
         </div>
@@ -134,7 +150,7 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="relative w-[1000px] h-[600px] flex items-center justify-center rounded-xl bg-white/5 backdrop-blur-2xl border border-white/20 shadow-xl overflow-hidden">
+          <div className="relative w-full max-w-[1000px] h-[600px] flex items-center justify-center rounded-xl bg-white/5 backdrop-blur-2xl border border-white/20 shadow-xl overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/5 to-white/0 rounded-xl pointer-events-none" />
 
             <ForceGraph3D
@@ -145,8 +161,8 @@ export default function Home() {
               nodeAutoColorBy="group"
               linkDirectionalParticles={2}
               linkDirectionalArrowLength={3}
-              width={600}
-              height={600}
+              width={size.width}
+              height={size.height}
               backgroundColor="rgba(0,0,0,0)"
               onNodeClick={(node) => {
                 const selectedId = node.id;
